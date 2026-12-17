@@ -38,6 +38,7 @@ const CodexOauthQuotaFooter: React.FC<CodexOauthQuotaFooterProps> = ({
 
   return (
     <SubscriptionQuotaView
+      codexCard={inline}
       quota={quota}
       loading={loading}
       refetch={refetch}

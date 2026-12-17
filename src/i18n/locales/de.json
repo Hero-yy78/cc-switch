@@ -4935,6 +4935,11 @@
     "updatedAt": "Aktualisiert {{time}}",
     "clickToRefresh": "Klicken, um erneut abzufragen",
     "manualIdle": "Zum Abfragen des Kontingents auf Aktualisieren klicken",
+    "codexCard": {
+      "week": "Woche",
+      "resets": "Reset-Karten {{value}}",
+      "unknown": "Reset-Karten —"
+    },
     "resetCredits": {
       "label": "Zurücksetzungen",
       "left": "Verbleibende Zurücksetzungen: {{count}}",

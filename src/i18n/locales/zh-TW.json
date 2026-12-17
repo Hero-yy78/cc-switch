@@ -4935,6 +4935,11 @@
     "updatedAt": "{{time}}更新",
     "clickToRefresh": "點擊重新查詢",
     "manualIdle": "點重新整理查詢額度",
+    "codexCard": {
+      "week": "週限",
+      "resets": "重置卡 {{value}} 張",
+      "unknown": "重置卡 —"
+    },
     "resetCredits": {
       "label": "重設",
       "left": "重設剩餘 {{count}} 次",

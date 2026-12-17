@@ -219,6 +219,7 @@ function useClickRefreshFeedback(loading: boolean, failed: boolean) {
 interface QuotaLinesProps {
   lines: QuotaLine[];
   max?: number;
+  formatResolved?: (lines: QuotaLine[]) => QuotaLine[];
   queriedAt?: number | null;
   loading?: boolean;
   /** 返回 refetch() 的 Promise 时，点击后的 ✓ / ✗ 也认请求本身的成败 */
@@ -236,6 +237,7 @@ interface QuotaLinesProps {
 export function QuotaLines({
   lines,
   max = 2,
+  formatResolved,
   queriedAt,
   loading = false,
   onRefresh,
@@ -247,10 +249,11 @@ export function QuotaLines({
     Boolean(queriedAt) || lines.some((line) => hasLiveQuotaLine(line));
   const now = useNow(clockActive);
   const liveNow = clockActive ? now : undefined;
-  const resolvedLines = lines.flatMap((line) => {
+  const liveLines = lines.flatMap((line) => {
     const resolved = resolveQuotaLine(t, line, now, locale);
     return resolved ? [resolved] : [];
   });
+  const resolvedLines = formatResolved?.(liveLines) ?? liveLines;
   const refresh = useClickRefreshFeedback(
     loading,
     resolvedLines.some((line) => line.key === FAILED_LINE_KEY),

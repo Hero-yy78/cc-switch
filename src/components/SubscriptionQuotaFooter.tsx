@@ -29,6 +29,7 @@ interface SubscriptionQuotaFooterProps {
 }
 
 interface SubscriptionQuotaViewProps {
+  codexCard?: boolean;
   quota: SubscriptionQuota | undefined;
   loading: boolean;
   /** 原样传 refetch：额度列靠它返回的结果判断点击重查的成败 */
@@ -209,6 +210,58 @@ export function tierShortLabel(
   return key ? t(key.replace("subscription.", "subscription.short.")) : name;
 }
 
+// Run after live expiry resolution so the last expired card becomes zero.
+export function codexCardLines(
+  t: TFunction,
+  lines: QuotaLine[],
+  hasCredits: boolean,
+): QuotaLine[] {
+  const usage = (line: QuotaLine, label: string): QuotaLine => {
+    const left = Math.max(0, Math.min(100, line.left));
+    const usedText = t("quota.used", { value: 100 - left });
+    const leftText = t("quota.left", { value: left });
+    return {
+      ...line,
+      text: label + " " + usedText + " · " + leftText,
+      emphasis: left + "%",
+    };
+  };
+  const windowLine = (key: string, label: string): QuotaLine => {
+    const line = lines.find((item) => item.key === key);
+    return line
+      ? usage(line, label)
+      : { key, left: Infinity, tone: "muted", text: label + " —" };
+  };
+  const resets = lines.find((item) => item.key === "reset_credits");
+  const count = resets?.emphasis ?? (hasCredits ? "0" : "—");
+  const text = hasCredits
+    ? t("quota.codexCard.resets", { value: count })
+    : t("quota.codexCard.unknown");
+  return [
+    windowLine("five_hour", "5h"),
+    windowLine(
+      "seven_day",
+      t("quota.codexCard.week", { defaultValue: "Weekly" }),
+    ),
+    {
+      key: "reset_credits",
+      left: Infinity,
+      tone: "muted",
+      ...resets,
+      text,
+      short: text,
+    },
+    ...lines
+      .filter(
+        (item) =>
+          !["five_hour", "seven_day", "reset_credits"].includes(item.key),
+      )
+      .map((line) =>
+        line.tierName && line.label ? usage(line, line.label) : line,
+      ),
+  ];
+}
+
 /** 已知档位 → 额度行 */
 export function tierLines(
   t: TFunction,
@@ -266,7 +319,7 @@ export function quotaRows(
     paceDisabled: isInferredWindowTool(quota.tool),
   });
   // 一档都没有时额度整块不显示，重置次数、余额也不单独出来
-  if (rows.length === 0) return rows;
+  if (rows.length === 0 && !(inline && quota.resetCredits)) return rows;
   const balance = creditsLine(t, quota.creditsBalance, { locale });
   // 卡片上点开重置次数时附带余额（展开时余额自己有一行，不重复）
   const resets = resetCreditsLine(t, quota.resetCredits, {
@@ -351,6 +404,7 @@ export function ManualQuotaIdle({
  */
 export const SubscriptionQuotaView: React.FC<SubscriptionQuotaViewProps> = ({
   quota,
+  codexCard = false,
   loading,
   refetch,
   appIdForExpiredHint,
@@ -415,7 +469,7 @@ export const SubscriptionQuotaView: React.FC<SubscriptionQuotaViewProps> = ({
   }
 
   const rows = quotaRows(t, quota, i18n.language, { inline, display });
-  if (rows.length === 0) {
+  if (rows.length === 0 && !(inline && codexCard)) {
     if (!emptyText) return null;
     if (inline) {
       return (
@@ -446,6 +500,12 @@ export const SubscriptionQuotaView: React.FC<SubscriptionQuotaViewProps> = ({
     return (
       <QuotaLines
         lines={rows.map((row) => row.line)}
+        max={codexCard ? Infinity : undefined}
+        formatResolved={
+          codexCard
+            ? (lines) => codexCardLines(t, lines, quota.resetCredits != null)
+            : undefined
+        }
         queriedAt={quota.queriedAt}
         loading={loading}
         onRefresh={refetch}
@@ -519,6 +579,7 @@ const SubscriptionQuotaFooter: React.FC<SubscriptionQuotaFooterProps> = ({
 
   return (
     <SubscriptionQuotaView
+      codexCard={appId === "codex" && inline}
       quota={quota}
       loading={loading}
       refetch={refetch}

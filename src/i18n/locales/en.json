@@ -4935,6 +4935,11 @@
     "updatedAt": "Updated {{time}}",
     "clickToRefresh": "Click to check again",
     "manualIdle": "Click refresh to query quota",
+    "codexCard": {
+      "week": "Weekly",
+      "resets": "Reset cards {{value}}",
+      "unknown": "Reset cards —"
+    },
     "resetCredits": {
       "label": "Resets",
       "left": "Resets left: {{count}}",

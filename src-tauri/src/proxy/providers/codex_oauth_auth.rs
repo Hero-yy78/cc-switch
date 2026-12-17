@@ -167,6 +167,8 @@ struct IdTokenClaims {
 #[derive(Debug, Clone, Default, Deserialize)]
 struct OpenAiAuthClaim {
     #[serde(default)]
+    chatgpt_user_id: Option<String>,
+    #[serde(default)]
     chatgpt_account_id: Option<String>,
 }
 
@@ -1391,6 +1393,14 @@ impl CodexOAuthManager {
 
     // ==================== 多账号管理 ====================
 
+    // Never expose the workspace/user pair or JWT to the webview.
+    pub(crate) async fn usage_owners(&self) -> HashMap<String, (String, String)> {
+        self.accounts.read().await.iter().filter_map(|(id, account)| {
+            let owner = session_owner(account.chatgpt_account_id.as_deref()?, account.id_token.as_deref()?)?;
+            Some((id.clone(), owner))
+        }).collect()
+    }
+
     pub async fn list_accounts(&self) -> Vec<GitHubAccount> {
         let accounts = self.accounts.read().await.clone();
         let default_id = self.resolve_default_account_id().await;
@@ -2170,6 +2180,15 @@ fn extract_refresh_error_code(body: &str) -> Option<String> {
 }
 
 /// 解析 JWT 中的 claims
+pub(crate) fn session_owner(workspace: &str, token: &str) -> Option<(String, String)> {
+    let auth = parse_jwt_claims(token)?.openai_auth?;
+    let user = auth.chatgpt_user_id?;
+    if workspace.is_empty() || user.is_empty() || auth.chatgpt_account_id.as_deref() != Some(workspace) {
+        return None;
+    }
+    Some((workspace.to_owned(), user))
+}
+
 fn parse_jwt_claims(token: &str) -> Option<IdTokenClaims> {
     let parts: Vec<&str> = token.split('.').collect();
     if parts.len() != 3 {

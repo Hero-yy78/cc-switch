@@ -4933,6 +4933,11 @@
     "updatedAt": "Обновлено {{time}}",
     "clickToRefresh": "Нажмите, чтобы проверить снова",
     "manualIdle": "Нажмите обновить, чтобы запросить квоту",
+    "codexCard": {
+      "week": "Неделя",
+      "resets": "Сбросы {{value}}",
+      "unknown": "Сбросы —"
+    },
     "resetCredits": {
       "label": "Сбросы",
       "left": "Осталось сбросов: {{count}}",

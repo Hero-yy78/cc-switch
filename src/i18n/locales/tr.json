@@ -4848,6 +4848,11 @@
     "updatedAt": "{{time}} tarihinde güncellendi",
     "clickToRefresh": "Tekrar kontrol etmek için tıklayın",
     "manualIdle": "Kotayı sorgulamak için yenile düğmesine tıklayın",
+    "codexCard": {
+      "week": "Haftalık",
+      "resets": "Sıfırlama kartı {{value}}",
+      "unknown": "Sıfırlama kartı —"
+    },
     "resetCredits": {
       "label": "Sıfırlanma",
       "left": "Kalan sıfırlama: {{count}}",

@@ -4935,6 +4935,11 @@
     "updatedAt": "{{time}} 업데이트됨",
     "clickToRefresh": "다시 확인하려면 클릭하세요",
     "manualIdle": "할당량을 조회하려면 새로고침을 클릭하세요",
+    "codexCard": {
+      "week": "주간",
+      "resets": "초기화 카드 {{value}}장",
+      "unknown": "초기화 카드 —"
+    },
     "resetCredits": {
       "label": "초기화",
       "left": "남은 초기화 횟수: {{count}}회",

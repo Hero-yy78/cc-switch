@@ -63,6 +63,7 @@ function renderQuota(
   overrides: Partial<SubscriptionQuota> = {},
   refetch: () => unknown = vi.fn(),
   display: QuotaDisplay = "left",
+  codexCard = false,
 ) {
   const quota: SubscriptionQuota = {
     tool: "claude",
@@ -82,6 +83,7 @@ function renderQuota(
         loading={false}
         refetch={refetch}
         appIdForExpiredHint="claude"
+        codexCard={codexCard}
         inline={inline}
         display={display}
       />
@@ -677,5 +679,54 @@ describe("Gemini CLI shutdown for personal accounts", () => {
       ),
     ).toBe(zh.quota.reason.geminiCliDiscontinued);
     expect(quotaFailureReason(t, failed({}))).toBe("raw backend error");
+  });
+});
+
+describe("Codex provider card", () => {
+  it("shows both limits and counts only unexpired resets", () => {
+    const { container } = renderQuota(
+      baseTiers,
+      true,
+      {
+        tool: "codex_oauth",
+        resetCredits: { expiresAt: ["2020-01-01T00:00:00Z", null, null] },
+      },
+      vi.fn(),
+      "left",
+      true,
+    );
+    expect(container.textContent).toContain("5h 已用 12% · 剩余 88%");
+    expect(container.textContent).toContain("周限 已用 25% · 剩余 75%");
+    expect(container.textContent).toContain("重置卡 2 张");
+  });
+  it("keeps both values at exhaustion even with used display selected", () => {
+    const { container } = renderQuota(
+      [{ name: "five_hour", utilization: 100, resetsAt: null }],
+      true,
+      { tool: "codex_oauth" },
+      vi.fn(),
+      "used",
+      true,
+    );
+    expect(container.textContent).toContain("5h 已用 100% · 剩余 0%");
+  });
+  it("preserves the Free window and distinguishes unknown from zero", () => {
+    for (const resetCredits of [null, { expiresAt: [] }]) {
+      const { container, unmount } = renderQuota(
+        [{ name: "30_day", utilization: 0, resetsAt: null }],
+        true,
+        { tool: "codex_oauth", resetCredits },
+        vi.fn(),
+        "left",
+        true,
+      );
+      expect(container.textContent).toContain("5h —");
+      expect(container.textContent).toContain("周限 —");
+      expect(container.textContent).toContain("30 天 已用 0% · 剩余 100%");
+      expect(container.textContent).toContain(
+        resetCredits ? "重置卡 0 张" : "重置卡 —",
+      );
+      unmount();
+    }
   });
 });

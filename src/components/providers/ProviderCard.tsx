@@ -1,3 +1,4 @@
+import { CodexCardUsage } from "./CodexCardUsage";
 import { useMemo, useState, useEffect } from "react";
 import { GripVertical, ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -630,11 +631,22 @@ export function ProviderCard({
           ) : (
             oauthSubtitle
           )}
+          {isBoundCodexOfficial && managedCodexAccountId ? (
+            <CodexCardUsage accountId={managedCodexAccountId} />
+          ) : codexOfficialIdentity === "native_login" && isCurrent ? (
+            <CodexCardUsage accountId="native" />
+          ) : null}
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
           {/* 额度列宽度随密度变化（见 QuotaLines 与 --w-quota-*） */}
-          <div className="max-w-[calc(var(--w-quota-text,136px)+var(--w-quota-pace,56px)+var(--w-quota-reset,52px)+20px)] text-end">
+          <div
+            className={cn(
+              "max-w-[calc(var(--w-quota-text,136px)+var(--w-quota-pace,56px)+var(--w-quota-reset,52px)+20px)] text-end",
+              (isCodexOauth || (appId === "codex" && isOfficial)) &&
+                "[--w-quota-text:17em]",
+            )}
+          >
             <div className="flex items-center justify-end gap-1">
               {copilotCliQuotaEnabled ? (
                 <CopilotCliQuotaFooter
